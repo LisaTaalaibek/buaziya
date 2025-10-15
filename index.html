@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Студенттер - ПОВ-7-23</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f8f8;
+            padding: 15px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #ddd;
+        }
+        
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+            font-weight: normal;
+        }
+        
+        .header-info {
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .students-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            background: #ddd;
+            border: 1px solid #ddd;
+        }
+        
+        .student-row {
+            display: flex;
+            background: white;
+            padding: 12px;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .student-number {
+            width: 30px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .student-photo {
+            width: 45px;
+            height: 60px;
+            object-fit: cover;
+            margin: 0 15px;
+            border: 1px solid #ccc;
+        }
+        
+        .student-name {
+            flex: 1;
+            font-size: 15px;
+        }
+        
+        .student-group {
+            width: 80px;
+            text-align: right;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        /* Деталдык маалымат */
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+        
+        .detail-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            width: 90%;
+            max-width: 350px;
+            border: 1px solid #ccc;
+        }
+        
+        .detail-header {
+            padding: 15px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .detail-body {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .detail-photo {
+            width: 80px;
+            height: 110px;
+            object-fit: cover;
+            border: 1px solid #ccc;
+        }
+        
+        .detail-info {
+            flex: 1;
+        }
+        
+        .detail-info p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        
+        .close-btn {
+            background: #999;
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ПОВ-7-23 Группасы</h1>
+        <div class="header-info">Куратор: Ниязбеков Талгар</div>
+    </div>
+    
+    <div class="students-container" id="studentsContainer">
+        <!-- Студенттердин тизмеси -->
+    </div>
+    
+    <!-- Деталдык маалымат -->
+    <div class="detail-modal" id="detailModal">
+        <div class="detail-content">
+            <div class="detail-header">
+                <div id="detailName">Студенттин аты</div>
+                <button class="close-btn" id="closeDetail">×</button>
+            </div>
+            <div class="detail-body">
+                <img id="detailPhoto" src="" alt="Стурөт" class="detail-photo">
+                <div class="detail-info">
+                    <p><strong>Жашы:</strong> 18</p>
+                    <p><strong>Факультет:</strong> ОСПО ИНИТ</p>
+                    <p><strong>Курс:</strong> 3</p>
+                    <p><strong>Группа:</strong> ПОВ-7-23</p>
+                    <p><strong>Телефон:</strong> <span id="detailPhone"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Студенттердин маалыматтары
+        const students = [
+            { 
+                id: 1, 
+                name: "Назарматова Мухлиса", 
+                photo: "1212.jpg",
+                phone: "+996 555 123456"
+            },
+            { 
+                id: 2, 
+                name: "Турдубекова Айзат", 
+                photo: "aizat.jpg", 
+                phone: "+996 555 234567"
+            },
+            { 
+                id: 3, 
+                name: "Абдрахманова Буазия", 
+                photo: "buazya.jpg",
+                phone: "+996 555 345678"
+            },
+            { 
+                id: 4, 
+                name: "Аманатова Татына", 
+                photo: "amanatova.jpg",
+                phone: "+996 555 456789"
+            },
+            { 
+                id: 5, 
+                name: "Сулпукорова Нурзат", 
+                photo: "nurzat.jpg",
+                phone: "+996 555 567890"
+            },
+            { 
+                id: 6, 
+                name: "Эрнисова Нурайым", 
+                photo: "nuraiym.jpg",
+                phone: "+996 555 678901"
+            },
+            { 
+                id: 7, 
+                name: "Асанова Нуриза", 
+                photo: "nuriza.jpg",
+                phone: "+996 555 789012"
+            },
+            { 
+                id: 8, 
+                name: "Молдогазиева Акбермет", 
+                photo: "akbermet.jpg",
+                phone: "+996 555 890123"
+            },
+            { 
+                id: 9, 
+                name: "Джумалиева Раяна", 
+                photo: "rayana.jpg",
+                phone: "+996 555 901234"
+            },
+            { 
+                id: 10, 
+                name: "Абдумаликовва Ясмина", 
+                photo: "yasmina.jpg",
+                phone: "+996 555 012345"
+            },
+            { 
+                id: 11, 
+                name: "Анаркулов Эсенкелди", 
+                photo: "esenkeldi.jpg",
+                phone: "+996 555 123457"
+            },
+            { 
+                id: 12, 
+                name: "Аскаобеков Жайыл", 
+                photo: "jaiyl.jpg",
+                phone: "+996 555 234568"
+            },
+            { 
+                id: 13, 
+                name: "Жээнкулов Жылдызбек", 
+                photo: "jyldyzbek.jpg",
+                phone: "+996 555 345679"
+            },
+            { 
+                id: 14, 
+                name: "Эрлан уулу Нурдоолот", 
+                photo: "nurdoolot.jpg",
+                phone: "+996 555 456780"
+            },
+            { 
+                id: 15, 
+                name: "Нурбеков Азамат", 
+                photo: "azamatt.jpg",
+                phone: "+996 555 567891"
+            },
+            { 
+                id: 16, 
+                name: "Токтогулов Нурдан", 
+                photo: "nurdann.jpg",
+                phone: "+996 555 678902"
+            }
+        ];
+
+        // DOM элементтери
+        const studentsContainer = document.getElementById('studentsContainer');
+        const detailModal = document.getElementById('detailModal');
+        const closeDetail = document.getElementById('closeDetail');
+
+        // Студенттердин тизмесин түзүү
+        function renderStudentList() {
+            studentsContainer.innerHTML = '';
+            
+            students.forEach((student, index) => {
+                const row = document.createElement('div');
+                row.className = 'student-row';
+                row.setAttribute('data-id', student.id);
+                
+                row.innerHTML = `
+                    <div class="student-number">${index + 1}</div>
+                    <img src="${student.photo}" alt="${student.name}" class="student-photo">
+                    <div class="student-name">${student.name}</div>
+                    <div class="student-group">ПОВ-7-23</div>
+                `;
+                
+                studentsContainer.appendChild(row);
+            });
+            
+            // Студенттерге клик кошуу
+            document.querySelectorAll('.student-row').forEach(row => {
+                row.addEventListener('click', function() {
+                    const studentId = parseInt(this.getAttribute('data-id'));
+                    showStudentDetail(studentId);
+                });
+            });
+        }
+
+        // Студенттин маалыматын көрсөтүү
+        function showStudentDetail(studentId) {
+            const student = students.find(s => s.id === studentId);
+            
+            if (student) {
+                document.getElementById('detailName').textContent = student.name;
+                document.getElementById('detailPhoto').src = student.photo;
+                document.getElementById('detailPhoto').alt = student.name;
+                document.getElementById('detailPhone').textContent = student.phone;
+                
+                detailModal.style.display = 'block';
+            }
+        }
+
+        // Деталдык маалыматты жабуу
+        closeDetail.addEventListener('click', () => {
+            detailModal.style.display = 'none';
+        });
+
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) {
+                detailModal.style.display = 'none';
+            }
+        });
+
+        // Документ дайын болгондо тизмеди көрсөтүү
+        document.addEventListener('DOMContentLoaded', renderStudentList);
+    </script>
+</body>
+</html>
